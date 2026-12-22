@@ -58,6 +58,8 @@ Per-module tests can be toggled with `MUSE_MODULE_<NAME>_TESTS`.
   - a directory: `cmake -P tools/codestyle/format_dir.cmake <dir>`
   - CI check: `cmake -P buildscripts/ci/checkcodestyle/checkcodestyle.cmake ./framework/`
     (formats in place, then fails if `git diff` is not empty).
+- In Claude Code, a `PostToolUse` hook in `.claude/settings.json` formats each
+  `.h/.hpp/.cpp` file the agent edits (`tools/agents/hooks/format_cpp_file.cmake`).
 
 ## Scripts
 
