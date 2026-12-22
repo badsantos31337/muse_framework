@@ -1,98 +1,85 @@
-# Claude Code PostToolUse hook: formats the C++ file that an Edit, Write or
-# MultiEdit tool call has just changed, using tools/codestyle/format_file.cmake.
+# Hook handler, run by dispatch.cmake after an Edit, Write or MultiEdit tool
+# call: formats the changed C++ file with tools/codestyle/format_file.cmake.
 #
-# Reads the hook input JSON from stdin and takes tool_input.file_path from it.
-# Skips files that are not .h/.hpp/.cpp, files outside this repository and
-# files under a directory marked with .untidy (same rule as format_dir.cmake).
-# Exits non-zero with a message if the input cannot be read or formatting
-# fails (for example, uncrustify cannot be found or fetched).
-#
-# Usage: cmake -P tools/agents/hooks/format_cpp_file.cmake < hook_input.json
+# Formats .h/.hpp/.cpp files in the framework's tree and, in an app, in its
+# src/: the apps' CI checks src/ with the framework's uncrustify config too.
+# Other files (other submodules such as muse_deps, Audacity's au3/, files
+# outside the project) and files under a directory marked with .untidy are
+# skipped, as in format_dir.cmake.
 
-cmake_minimum_required(VERSION 3.20) # string(JSON), cmake_path
+function(muse_hook_format_cpp_file)
+    string(JSON file_path ERROR_VARIABLE json_error GET "${HOOK_INPUT}" tool_input file_path)
+    if(json_error)
+        message(FATAL_ERROR "format_cpp_file: no tool_input.file_path in the hook input: ${json_error}")
+    endif()
 
-if(NOT DEFINED CMAKE_SCRIPT_MODE_FILE)
-    message(FATAL_ERROR "This file is a script")
-endif()
-
-get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-file(REAL_PATH "${REPO_ROOT}" REPO_ROOT)
-
-# cmake -P has no command to read stdin, so let `cat` copy it
-# (on Windows, `cat` comes with Git for Windows, which runs the hooks)
-execute_process(
-    COMMAND cat
-    OUTPUT_VARIABLE HOOK_INPUT
-    RESULT_VARIABLE CAT_RESULT
-)
-if(NOT CAT_RESULT EQUAL 0)
-    message(FATAL_ERROR "format_cpp_file: cannot read the hook input from stdin (cat: ${CAT_RESULT})")
-endif()
-
-string(JSON FILE_PATH ERROR_VARIABLE JSON_ERROR GET "${HOOK_INPUT}" tool_input file_path)
-if(JSON_ERROR)
-    message(FATAL_ERROR "format_cpp_file: no tool_input.file_path in the hook input: ${JSON_ERROR}")
-endif()
-
-get_filename_component(FILE_EXT "${FILE_PATH}" LAST_EXT)
-string(TOLOWER "${FILE_EXT}" FILE_EXT)
-if(NOT FILE_EXT MATCHES "^\\.(h|hpp|cpp)$")
-    return()
-endif()
-
-# Normalize: backslashes to slashes, Git Bash /c/... to C:/..., relative to absolute
-file(TO_CMAKE_PATH "${FILE_PATH}" FILE_PATH)
-if(WIN32 AND FILE_PATH MATCHES "^/([a-zA-Z])/")
-    string(REGEX REPLACE "^/([a-zA-Z])/" "\\1:/" FILE_PATH "${FILE_PATH}")
-endif()
-if(DEFINED ENV{CLAUDE_PROJECT_DIR})
-    file(TO_CMAKE_PATH "$ENV{CLAUDE_PROJECT_DIR}" BASE_DIR)
-else()
-    set(BASE_DIR "${REPO_ROOT}")
-endif()
-cmake_path(ABSOLUTE_PATH FILE_PATH BASE_DIRECTORY "${BASE_DIR}" NORMALIZE)
-
-if(NOT EXISTS "${FILE_PATH}")
-    return()
-endif()
-file(REAL_PATH "${FILE_PATH}" FILE_PATH)
-
-set(CMP_ROOT "${REPO_ROOT}")
-set(CMP_FILE "${FILE_PATH}")
-if(WIN32)
-    string(TOLOWER "${CMP_ROOT}" CMP_ROOT)
-    string(TOLOWER "${CMP_FILE}" CMP_FILE)
-endif()
-cmake_path(IS_PREFIX CMP_ROOT "${CMP_FILE}" NORMALIZE IN_REPO)
-if(NOT IN_REPO)
-    return()
-endif()
-
-# Directories with a .untidy file are excluded from formatting
-cmake_path(GET FILE_PATH PARENT_PATH DIR)
-while(TRUE)
-    if(EXISTS "${DIR}/.untidy")
+    get_filename_component(file_ext "${file_path}" LAST_EXT)
+    string(TOLOWER "${file_ext}" file_ext)
+    if(NOT file_ext MATCHES "^\\.(h|hpp|cpp)$")
         return()
     endif()
-    if(DIR STREQUAL REPO_ROOT)
-        break()
-    endif()
-    cmake_path(GET DIR PARENT_PATH PARENT)
-    if(PARENT STREQUAL DIR)
-        break()
-    endif()
-    set(DIR "${PARENT}")
-endwhile()
 
-execute_process(
-    COMMAND "${CMAKE_COMMAND}" -P "${REPO_ROOT}/tools/codestyle/format_file.cmake" "${FILE_PATH}"
-    WORKING_DIRECTORY "${REPO_ROOT}"
-    RESULT_VARIABLE FORMAT_RESULT
-    OUTPUT_VARIABLE FORMAT_OUTPUT
-    ERROR_VARIABLE FORMAT_OUTPUT
-)
-if(NOT FORMAT_RESULT EQUAL 0)
-    message(FATAL_ERROR
-        "format_cpp_file: formatting ${FILE_PATH} failed (${FORMAT_RESULT}). "
-        "Is uncrustify available from muse_deps? Output:\n${FORMAT_OUTPUT}")
-endif()
+    muse_hook_normalize_path(file_path)
+    cmake_path(ABSOLUTE_PATH file_path BASE_DIRECTORY "${PROJECT_DIR}" NORMALIZE)
+    if(NOT EXISTS "${file_path}")
+        return()
+    endif()
+    file(REAL_PATH "${file_path}" file_path)
+
+    # Find the styled root the file is under
+    if(MF_ROOT STREQUAL PROJECT_DIR)
+        set(styled_roots "${MF_ROOT}")
+    else()
+        set(styled_roots "${PROJECT_DIR}/src" "${MF_ROOT}")
+    endif()
+    set(cmp_file "${file_path}")
+    if(WIN32)
+        string(TOLOWER "${cmp_file}" cmp_file)
+    endif()
+    set(style_root "")
+    foreach(root ${styled_roots})
+        set(cmp_root "${root}")
+        if(WIN32)
+            string(TOLOWER "${cmp_root}" cmp_root)
+        endif()
+        cmake_path(IS_PREFIX cmp_root "${cmp_file}" NORMALIZE is_under)
+        if(is_under)
+            set(style_root "${root}")
+            break()
+        endif()
+    endforeach()
+    if(NOT style_root)
+        return()
+    endif()
+
+    # Skip directories marked with .untidy
+    cmake_path(GET file_path PARENT_PATH dir)
+    while(TRUE)
+        if(EXISTS "${dir}/.untidy")
+            return()
+        endif()
+        if(dir STREQUAL style_root)
+            break()
+        endif()
+        cmake_path(GET dir PARENT_PATH parent)
+        if(parent STREQUAL dir)
+            break()
+        endif()
+        set(dir "${parent}")
+    endwhile()
+
+    # Run from the framework root: format_file.cmake fetches uncrustify into
+    # ./_deps, which the framework's .gitignore covers
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -P "${MF_ROOT}/tools/codestyle/format_file.cmake" "${file_path}"
+        WORKING_DIRECTORY "${MF_ROOT}"
+        RESULT_VARIABLE format_result
+        OUTPUT_VARIABLE format_output
+        ERROR_VARIABLE format_output
+    )
+    if(NOT format_result EQUAL 0)
+        message(FATAL_ERROR
+            "format_cpp_file: formatting ${file_path} failed (${format_result}). "
+            "Is uncrustify available from muse_deps? Output:\n${format_output}")
+    endif()
+endfunction()
