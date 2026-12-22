@@ -1,17 +1,16 @@
-# Hook handler, run by dispatch.cmake after an Edit, Write or MultiEdit tool
-# call: formats the changed C++ file with tools/codestyle/format_file.cmake.
+# C++ code style helpers for the hook handlers (included by dispatch.cmake).
 #
-# Formats .h/.hpp/.cpp files in the framework's tree and, in an app, in its
-# src/: the apps' CI checks src/ with the framework's uncrustify config too.
-# Other files (other submodules such as muse_deps, Audacity's au3/, files
-# outside the project) and files under a directory marked with .untidy are
-# skipped, as in format_dir.cmake.
+# The framework's code style (uncrustify, tools/codestyle/uncrustify_muse.cfg)
+# applies to .h/.hpp/.cpp files in the framework's tree and, in an app, in its
+# src/: the apps' CI checks src/ with the framework's config. Other files
+# (other submodules such as muse_deps, Audacity's au3/, files outside the
+# project) and files under a directory marked with .untidy are left alone, as
+# in format_dir.cmake.
 
-function(muse_hook_format_cpp_file)
-    string(JSON file_path ERROR_VARIABLE json_error GET "${HOOK_INPUT}" tool_input file_path)
-    if(json_error)
-        message(FATAL_ERROR "format_cpp_file: no tool_input.file_path in the hook input: ${json_error}")
-    endif()
+# Sets out_var to TRUE if the code style applies to file_path (an absolute,
+# real path)
+function(muse_cpp_style_applies file_path out_var)
+    set(${out_var} FALSE PARENT_SCOPE)
 
     get_filename_component(file_ext "${file_path}" LAST_EXT)
     string(TOLOWER "${file_ext}" file_ext)
@@ -19,14 +18,6 @@ function(muse_hook_format_cpp_file)
         return()
     endif()
 
-    muse_hook_normalize_path(file_path)
-    cmake_path(ABSOLUTE_PATH file_path BASE_DIRECTORY "${PROJECT_DIR}" NORMALIZE)
-    if(NOT EXISTS "${file_path}")
-        return()
-    endif()
-    file(REAL_PATH "${file_path}" file_path)
-
-    # Find the styled root the file is under
     if(MF_ROOT STREQUAL PROJECT_DIR)
         set(styled_roots "${MF_ROOT}")
     else()
@@ -52,7 +43,6 @@ function(muse_hook_format_cpp_file)
         return()
     endif()
 
-    # Skip directories marked with .untidy
     cmake_path(GET file_path PARENT_PATH dir)
     while(TRUE)
         if(EXISTS "${dir}/.untidy")
@@ -68,6 +58,13 @@ function(muse_hook_format_cpp_file)
         set(dir "${parent}")
     endwhile()
 
+    set(${out_var} TRUE PARENT_SCOPE)
+endfunction()
+
+# Formats file_path in place with tools/codestyle/format_file.cmake; sets
+# changed_var to TRUE if the file changed. Fails loudly if formatting fails.
+function(muse_cpp_format file_path changed_var)
+    file(SHA256 "${file_path}" hash_before)
     # Run from the framework root: format_file.cmake fetches uncrustify into
     # ./_deps, which the framework's .gitignore covers
     execute_process(
@@ -79,7 +76,13 @@ function(muse_hook_format_cpp_file)
     )
     if(NOT format_result EQUAL 0)
         message(FATAL_ERROR
-            "format_cpp_file: formatting ${file_path} failed (${format_result}). "
+            "muse hooks: formatting ${file_path} failed (${format_result}). "
             "Is uncrustify available from muse_deps? Output:\n${format_output}")
+    endif()
+    file(SHA256 "${file_path}" hash_after)
+    if(hash_before STREQUAL hash_after)
+        set(${changed_var} FALSE PARENT_SCOPE)
+    else()
+        set(${changed_var} TRUE PARENT_SCOPE)
     endif()
 endfunction()
