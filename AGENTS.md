@@ -53,11 +53,16 @@ Per-module tests can be toggled with `MUSE_MODULE_<NAME>_TESTS`.
 
 - Coding rules: [dev-docs CodeGuidelines](https://github.com/musescore/dev-docs/blob/main/CodeGuidelines.md).
 - Formatting: uncrustify 0.74 with `tools/codestyle/uncrustify_muse.cfg`
-  (`code_width = 140`). uncrustify is fetched from `muse_deps`, not taken from PATH.
+  (`code_width = 140`). The pinned uncrustify is fetched from `muse_deps`.
   - one file: `cmake -P tools/codestyle/format_file.cmake <file>`
   - a directory: `cmake -P tools/codestyle/format_dir.cmake <dir>`
   - CI check: `cmake -P buildscripts/ci/checkcodestyle/checkcodestyle.cmake ./framework/`
     (formats in place, then fails if `git diff` is not empty).
+- Before each commit, format every `.h/.hpp/.cpp` file you created or changed
+  with `format_file.cmake` (one file per call), then stage it again. Skip files
+  under a directory that contains a `.untidy` file. In an app that includes the
+  framework as `muse/`, run `cmake -P muse/tools/codestyle/format_file.cmake <file>`
+  from the app root, for files under `src/` and `muse/`.
 - In Claude Code, the hooks in `.claude/settings.json` run
   `tools/agents/hooks/dispatch.cmake`, which formats each `.h/.hpp/.cpp` file
   the agent edits. Apps that include the framework as `muse/` register the same
