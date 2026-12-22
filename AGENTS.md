@@ -63,10 +63,12 @@ Per-module tests can be toggled with `MUSE_MODULE_<NAME>_TESTS`.
   under a directory that contains a `.untidy` file. In an app that includes the
   framework as `muse/`, run `cmake -P muse/tools/codestyle/format_file.cmake <file>`
   from the app root, for files under `src/` and `muse/`.
-- In Claude Code, the hooks in `.claude/settings.json` run
-  `tools/agents/hooks/dispatch.cmake`, which formats each `.h/.hpp/.cpp` file
-  the agent edits. Apps that include the framework as `muse/` register the same
-  dispatcher.
+- In Claude Code, `.claude/settings.json` registers
+  `tools/agents/hooks/dispatch.cmake` before Bash commands. Before a
+  `git commit` it formats the C++ files the commit may take and stages the
+  staged ones again; it refuses the commit if a staged file needs formatting
+  but also has unstaged changes. Apps that include the framework as `muse/`
+  register the same dispatcher.
 
 ## Scripts
 

@@ -1,11 +1,12 @@
 {
   "hooks": {
-    "PostToolUse": [
+    "PreToolUse": [
       {
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "cmake -P \"$CLAUDE_PROJECT_DIR/tools/agents/hooks/dispatch.cmake\" || exit 2",
+            "command": "input=$(cat); case \"$input\" in *commit*) printf '%s' \"$input\" | cmake -P \"$CLAUDE_PROJECT_DIR/tools/agents/hooks/dispatch.cmake\" || exit 2 ;; esac",
             "timeout": 300
           }
         ]
