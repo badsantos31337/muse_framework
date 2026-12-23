@@ -23,6 +23,7 @@
 
 #include "log.h"
 
+using namespace muse;
 using namespace muse::rcontrol;
 using namespace muse::rcontrol::mcp;
 using namespace muse::rcommand;
