@@ -1,4 +1,4 @@
-name: "Check: semver label"
+name: "Check: Semver label"
 
 # Every pull request to main needs exactly one semver label (docs/versioning.md);
 # a semver:minor pull request also needs a "## Migration" section in its description.
@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  semver_label:
+  check_semver_label:
     runs-on: ubuntu-latest
     steps:
       - name: Check the label

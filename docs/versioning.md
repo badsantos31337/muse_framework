@@ -12,7 +12,7 @@ Changes that require changes in the apps bump the minor version.
 ## Labels
 
 Every pull request to `main` has exactly one of these labels before it is merged.
-The [label check](../.github/workflows/semver_label.yml) fails without it.
+The [label check](../.github/workflows/check_semver_label.yml) fails without it.
 
 | Label | Bump | When |
 |---|---|---|
