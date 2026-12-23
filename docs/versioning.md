@@ -7,7 +7,10 @@ when a pull request is merged, the
 publishes a GitHub release with the list of changes. Nobody tags by hand.
 
 The framework has no stable public API yet, so the major version stays `0`.
-Changes that require changes in the apps bump the minor version.
+Changes that require changes in the consumers bump the minor version.
+
+A consumer is a project that includes the framework, such as MuseScore Studio or
+Audacity (both as the `muse/` submodule).
 
 ## Labels
 
@@ -16,15 +19,16 @@ The [label check](../.github/workflows/check_semver_label.yml) fails without it.
 
 | Label | Bump | When |
 |---|---|---|
-| `semver:minor` | `0.4.2` → `0.5.0` | An app that uses the framework may need changes to take this version: a changed or removed interface, class, function, signal, QML type or property, CMake option or target; changed behavior an app relies on; a new module or a new API that apps are meant to use |
-| `semver:patch` | `0.4.2` → `0.4.3` | Apps need no changes: bug fixes, internal refactoring, tests, docs, CI, code style |
+| `semver:minor` | `0.4.2` → `0.5.0` | A consumer may need changes to take this version: a changed or removed interface, class, function, signal, QML type or property, CMake option or target; changed behavior a consumer relies on; a new module or a new API that consumers are meant to use |
+| `semver:patch` | `0.4.2` → `0.4.3` | Consumers need no changes: bug fixes, internal refactoring, tests, docs, CI, code style |
 
-If in doubt, pick `semver:minor`.
+If in doubt, pick `semver:minor`. Say why you picked the label in one sentence in the
+`## Version` section of the description (see the pull request template).
 
 A `semver:minor` pull request has a `## Migration` section in its description: what
-an app has to change to take it (for example "replace `CommandState(bool)` with
+a consumer has to change to take it (for example "replace `CommandState(bool)` with
 `CommandState(make_ret(cond))`"), or "None" for a new API that needs no changes in
-the apps. The label check fails without the section.
+the consumers. The label check fails without the section.
 
 Labels are set on the pull request, not on the issue. Contributors without write
 access can't set labels; the reviewer sets one before merging.
@@ -35,13 +39,17 @@ access can't set labels; the reviewer sets one before merging.
   commit since the last tag, in order: the bump comes from the label of the pull
   request that the commit belongs to, `semver:patch` if there is none.
 - The GitHub release lists the merged pull request and links to the full diff
-  since the previous version. The releases page is the changelog.
+  since the previous version; a `semver:minor` release also carries the pull
+  request's Migration section. The releases page is the changelog.
+- A commit without a pull request or without a label gets a patch version and a
+  warning in the workflow log. Merges into `main` go through pull requests, and
+  the label check is meant to be a required check, so this should not happen.
 - Tags are never moved or deleted.
 
-## Using a version in an app
+## Using a version in a consumer
 
 MuseScore Studio and Audacity include the framework as the `muse/` submodule.
 
-- `git -C muse describe --tags` tells which version an app uses.
-- To move an app to a newer framework, update the submodule to a tag and read the
+- `git -C muse describe --tags` tells which version a consumer uses.
+- To move a consumer to a newer framework, update the submodule to a tag and read the
   `semver:minor` releases in between: their Migration sections say what to change.

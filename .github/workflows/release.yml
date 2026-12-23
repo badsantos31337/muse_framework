@@ -21,7 +21,8 @@ permissions:
 
 jobs:
   release:
-    if: github.repository == 'musescore/muse_framework' || vars.MUSE_RELEASES == 'true'
+    # Only main gets versions, also when the workflow is started by hand
+    if: github.ref == 'refs/heads/main' && (github.repository == 'musescore/muse_framework' || vars.MUSE_RELEASES == 'true')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
