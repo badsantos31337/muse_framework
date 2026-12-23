@@ -1,0 +1,23 @@
+name: 'Check: Agents'
+
+on:
+  push:
+    branches: [harness-exp-os]
+
+jobs:
+  hooks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-26]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: cmake --version && git --version && bash --version | head -1
+      - name: Rule tests
+        run: cmake -P tools/agents/tests/rules_test.cmake
+      - name: Hook tests
+        run: time bash tools/agents/tests/hooks_test.sh
