@@ -19,5 +19,24 @@ jobs:
       - run: cmake --version && git --version && bash --version | head -1
       - name: Rule tests
         run: cmake -P tools/agents/tests/rules_test.cmake
+      - name: Look at the uncrustify prebuilt
+        continue-on-error: true
+        run: |
+          printf 'int f( int a ){return a;}\n' > zz.cpp
+          cmake -P tools/codestyle/format_file.cmake zz.cpp || true
+          cat zz.cpp
+          find _deps/uncrustify | head -40; cat _deps/uncrustify/.prebuilt || true
+          file _deps/uncrustify/bin/* || true
+          cat > fp.cmake <<'X'
+          message(STATUS "WIN32=${WIN32} suffix=[${CMAKE_EXECUTABLE_SUFFIX}] ver=${CMAKE_VERSION}")
+          find_program(A uncrustify PATHS "${CMAKE_CURRENT_LIST_DIR}/_deps/uncrustify/bin" NO_DEFAULT_PATH)
+          find_program(B uncrustify.exe PATHS "${CMAKE_CURRENT_LIST_DIR}/_deps/uncrustify/bin" NO_DEFAULT_PATH)
+          set(ENV{PATH} "${CMAKE_CURRENT_LIST_DIR}/_deps/uncrustify/bin;$ENV{PATH}")
+          find_program(C uncrustify)
+          cmake_minimum_required(VERSION 3.25)
+          find_program(D uncrustify)
+          message(STATUS "A=${A} B=${B} C=${C} D=${D}")
+          X
+          cmake -P fp.cmake
       - name: Hook tests
         run: time bash tools/agents/tests/hooks_test.sh
