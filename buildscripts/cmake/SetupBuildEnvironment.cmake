@@ -70,6 +70,9 @@ if(MUSE_COMPILE_UBSAN)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize-recover=undefined>)
         # rpcpacker_tests.cpp lays out types with #pragma pack(1) on purpose
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize=alignment>)
+        # KDDockWidgets calls virtual functions from constructors, and Interactive uses qApp
+        # as QApplication while the tests run with QGuiApplication
+        add_compile_options($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-fno-sanitize=vptr>)
         add_link_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
     else()
         message(WARNING "MUSE_COMPILE_UBSAN needs Clang or GCC")
