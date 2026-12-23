@@ -2,12 +2,18 @@ name: "Check: semver label"
 
 # Every pull request to main needs exactly one semver label (docs/versioning.md);
 # a semver:minor pull request also needs a "## Migration" section in its description.
+#
+# pull_request_target runs this file as it is on main, so a pull request can't
+# change the check by editing it. It also runs with this repository's token.
+# Keep it safe: never check out or run code from the pull request here, and keep
+# the token read-only.
+#
 # Reads the labels and description at run time, not from the event: `gh pr create
 # --label` sends "opened" before "labeled", and the run for "opened" must not see
 # a stale state. A newer run for the same pull request cancels the older one.
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
     branches: [main]
 
