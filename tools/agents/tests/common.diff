@@ -1,0 +1,23 @@
+diff --git a/framework/x/new.h b/framework/x/new.h
+new file mode 100644
+--- /dev/null
++++ b/framework/x/new.h
+@@ -0,0 +1,8 @@
++#ifndef X_H // EXPECT pragma-once
++static const std::map<int, String> NAMES = { { 1, u"a;[b]\\" } }; // EXPECT header-static
++static const std::map<int, String> SILENT = { }; // NOLINT(header-static)
++inline const String& name() { static const String s = u"x"; return s; }
++static constexpr int COUNT = 3;
++    static const std::string MEMBER;
++// DO NOT MERGE // EXPECT leftover
++#endif
+diff --git a/framework/x/old.cpp b/framework/x/old.cpp
+--- a/framework/x/old.cpp
++++ b/framework/x/old.cpp
+@@ -10,4 +10,5 @@ void f()
+     // return old;
+-    qDebug() << "removed";
++    qDebug() << "a"; // EXPECT leftover
++    // return the value of the previous call
++    LOGD() << "fine";
+     int b = 0;
