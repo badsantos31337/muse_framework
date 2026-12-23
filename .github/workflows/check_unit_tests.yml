@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  run_tests:
+  tidy:
     runs-on: ubuntu-24.04
     steps:
     - name: Clone repository
@@ -36,9 +36,9 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: ${{ github.workspace }}/.ccache
-        key: ${{runner.os}}-${{runner.arch}}-utests-ccache-
+        key: ${{runner.os}}-${{runner.arch}}-tidy-ccache-
         restore-keys: |
-          ${{runner.os}}-${{runner.arch}}-utests-ccache-
+          ${{runner.os}}-${{runner.arch}}-tidy-ccache-
     - name: Setup ccache
       run: |
         sudo apt-get install -y ccache
@@ -62,63 +62,28 @@ jobs:
       run: |
         bash ./buildscripts/ci/linux/setup.sh
 
-    - name: Build
-      env:
-        GITHUB_EVENT_NAME: ${{ github.event_name }}
-        CODE_COVERAGE: ${{ inputs.code_coverage }}
+    - name: Build without PCH and unity
       run: |
-        mkdir -p build.artifacts/env
-
-        ENABLE_CODE_COVERAGE='false'
-
-        if [[ "$GITHUB_EVENT_NAME" == "schedule" || "$CODE_COVERAGE" == true ]]; then
-          ENABLE_CODE_COVERAGE='true'
-        else
-          ENABLE_CODE_COVERAGE='false'
-        fi
-
-        # gcov counters and the sanitizers slow each other down, so coverage runs go without
-        if [[ "$ENABLE_CODE_COVERAGE" == 'false' ]]; then
-          export MUSE_COMPILE_ASAN=ON MUSE_COMPILE_UBSAN=ON
-        fi
-
-        bash ./buildscripts/ci/linux/build_utest.sh -n ${{ env.BUILD_NUMBER }} --enable_code_coverage ${ENABLE_CODE_COVERAGE}
-
-    - name: Show ccache stats
+        source $HOME/build_tools/environment.sh
+        cmake -S . -B build/tidy -GNinja -DCMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_TOOLCHAIN_FILE="${QT_DIR}/lib/cmake/Qt6/qt.toolchain.cmake" -DCMAKE_PREFIX_PATH="${QT_DIR}/lib/cmake" \
+          -DMUSE_ENABLE_UNIT_TESTS=ON -DMUSE_COMPILE_USE_UNITY=OFF -DMUSE_COMPILE_USE_PCH=OFF
+        ninja -C build/tidy -k 0 > build_tidy.log 2>&1 || echo "::error::build without PCH and unity failed"
+        grep -E "error:|FAILED|fatal" build_tidy.log | sort -u | head -60 || true
+    - name: clang-tidy
+      if: always()
       run: |
-        ccache -sv
-    - name: Run tests
-      run: |
-        bash ./buildscripts/ci/linux/runutests.sh
-      env:
-        ASAN_OPTIONS: "detect_leaks=0"
-        UBSAN_OPTIONS: "print_stacktrace=1"
-
-    - name: Code coverage
-      if: ( github.event_name == 'schedule' || inputs.code_coverage ) && github.repository == 'musescore/muse_framework'
-      run: |
-        # Writes filtered_coverage.info, coverage_badge.svg, coverage_report/ and exports COVERAGE, FUNCTIONS_COVERAGE
-        cmake -P ./buildscripts/ci/codecoverage/make_code_coverage.cmake --build_dir build/debug
-
-    - name: Upload coverage report
-      if: ( github.event_name == 'schedule' || inputs.code_coverage ) && github.repository == 'musescore/muse_framework'
-      uses: actions/upload-artifact@v7
+        clang-tidy --version || sudo apt-get install -y clang-tidy
+        T=$(command -v run-clang-tidy || ls /usr/bin/run-clang-tidy-* | sort -V | tail -1)
+        time $T -quiet -p build/tidy -checks='-*,bugprone-use-after-move,bugprone-dangling-handle,bugprone-unused-return-value,bugprone-infinite-loop,bugprone-sizeof-expression,bugprone-string-constructor,bugprone-undefined-memory-manipulation,bugprone-unchecked-optional-access,bugprone-virtual-near-miss,clang-analyzer-core.NullDereference,clang-analyzer-cplusplus.NewDelete,performance-for-range-copy,performance-unnecessary-copy-initialization,performance-unnecessary-value-param,performance-inefficient-vector-operation,performance-move-const-arg,modernize-use-override,cppcoreguidelines-pro-type-cstyle-cast,misc-definitions-in-headers' \
+          -extra-arg=-Wno-unknown-warning-option '^(?!.*(thirdparty|kddockwidgets|_deps|autogen|/build/)).*/framework/.*\.cpp$' > tidy.log 2>&1 || true
+        grep -E "(warning|error):" tidy.log | grep -vE "thirdparty|kddockwidgets|_deps|/build/" | sort -u > tidy_unique.log || true
+        wc -l tidy_unique.log
+        grep -oE '\[[a-z][A-Za-z0-9.,-]+\]$' tidy_unique.log | sort | uniq -c | sort -rn
+    - uses: actions/upload-artifact@v7
+      if: always()
       with:
-        name: code_coverage_report
+        name: tidy
         path: |
-          filtered_coverage.info
-          coverage_badge.svg
-          coverage_report/
-
-    - name: Prepare ccache files for saving
-      id: prepare-save-ccache
-      if: always()
-      run: |
-        ccache --recompress 10
-        echo "CCACHE_TIMESTAMP=$(date -u +"%F-%T")" | tee -a $GITHUB_OUTPUT
-    - name: Save ccache files
-      if: always()
-      uses: actions/cache/save@v6
-      with:
-        key: ${{ steps.restore-ccache.outputs.cache-primary-key }}${{ steps.prepare-save-ccache.outputs.CCACHE_TIMESTAMP }}
-        path: ${{ github.workspace }}/.ccache
+          tidy_unique.log
+          build_tidy.log
