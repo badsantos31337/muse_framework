@@ -61,6 +61,21 @@ if(MUSE_COMPILE_ASAN)
     endif()
 endif()
 
+# Undefined Behavior Sanitizer
+if(MUSE_COMPILE_UBSAN)
+    if(CC_IS_CLANG OR CC_IS_GCC)
+        add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
+        add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-omit-frame-pointer>)
+        # Make an error fail the test instead of only printing it
+        add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize-recover=undefined>)
+        # rpcpacker_tests.cpp lays out types with #pragma pack(1) on purpose
+        add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize=alignment>)
+        add_link_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
+    else()
+        message(WARNING "MUSE_COMPILE_UBSAN needs Clang or GCC")
+    endif()
+endif()
+
 # MSVC-specific
 if(CC_IS_MSVC)
     add_compile_options("/EHsc")
