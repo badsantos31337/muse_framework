@@ -70,6 +70,26 @@ Per-module tests can be toggled with `MUSE_MODULE_<NAME>_TESTS`.
   but also has unstaged changes. Apps that include the framework as `muse/`
   register the same dispatcher.
 
+## Pull requests
+
+- Follow [.github/pull_request_template.md](.github/pull_request_template.md) and,
+  for AI-assisted work, [AI_POLICY.md](AI_POLICY.md).
+- Every pull request to `main` needs exactly one label, `semver:minor` or
+  `semver:patch`, set on the pull request (rules in
+  [docs/versioning.md](docs/versioning.md)). Merging tags `main` with the next version.
+  - `semver:minor`: an app (MuseScore Studio, Audacity) may need changes to take
+    it, e.g. a changed or removed interface, function, signal, QML type or
+    property, CMake option; changed behavior apps rely on; new API for apps.
+  - `semver:patch`: apps need no changes: fixes, internal refactoring, tests,
+    docs, CI.
+  - If in doubt, `semver:minor`.
+- When you open a pull request: set the label (`gh pr create --label semver:...`,
+  or `gh pr edit --add-label` if the PR already exists) and add a `## Version`
+  section to the description with one sentence on why you chose it. For
+  `semver:minor`, also add a `## Migration` section: what an app has to change, or
+  "None". If you can't set labels (no write access), say which label you propose
+  in the `## Version` section.
+
 ## Scripts
 
 Cross-platform helper scripts (`tools/codestyle/`, several in `buildscripts/ci/`)
