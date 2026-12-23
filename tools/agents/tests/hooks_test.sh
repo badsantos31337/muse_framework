@@ -17,13 +17,17 @@ json_str() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 hook=$(sed -n 's/^ *"command": "\(.*\)",$/\1/p' "$mf/.claude/settings.json" | sed -e 's/\\"/"/g' -e 's/\\\\/\\/g')
 [ -n "$hook" ] || { echo "no hook command in settings.json"; exit 1; }
 
-# run <cwd> <command>: prints stdout+stderr of the hook, returns its exit code
+# run <cwd> <command>: prints stdout+stderr of the hook, returns its exit code;
+# the output is also kept for check() to show
 run() {
     printf '{"hook_event_name":"PreToolUse","tool_name":"Bash","cwd":"%s","tool_input":{"command":"%s"}}' \
         "$(json_str "$(native "$1")")" "$(json_str "$2")" \
-        | CLAUDE_PROJECT_DIR=$(native "$mf") bash -c "$hook" 2>&1
+        | CLAUDE_PROJECT_DIR=$(native "$mf") bash -c "$hook" > "$tmp/out" 2>&1
+    local rc=$?
+    cat "$tmp/out"
+    return $rc
 }
-check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: want [$3], got [$2]"; fails=$((fails + 1)); fi; }
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: want [$3], got [$2]"; sed 's/^/     | /' "$tmp/out"; fails=$((fails + 1)); fi; }
 
 BAD='int f( int a ){return a;}'
 GOOD='int f(int a) { return a; }'
