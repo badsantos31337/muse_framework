@@ -32,4 +32,4 @@ jobs:
       - name: Tag and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/release.sh
+        run: bash buildscripts/ci/versioning/release.sh
