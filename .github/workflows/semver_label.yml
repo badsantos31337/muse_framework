@@ -2,14 +2,21 @@ name: "Check: semver label"
 
 # Every pull request to main needs exactly one semver label (docs/versioning.md);
 # a semver:minor pull request also needs a "## Migration" section in its description.
-# Reads only the event payload, so it works for pull requests from forks.
+# Reads the labels and description at run time, not from the event: `gh pr create
+# --label` sends "opened" before "labeled", and the run for "opened" must not see
+# a stale state. A newer run for the same pull request cancels the older one.
 
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
     branches: [main]
 
-permissions: {}
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: semver-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   semver_label:
@@ -17,10 +24,12 @@ jobs:
     steps:
       - name: Check the label
         env:
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          semver=$(echo "$LABELS" | jq -r '.[] | select(startswith("semver:"))')
+          pr=$(gh pr view "$PR_URL" --json labels,body)
+          BODY=$(echo "$pr" | jq -r '.body')
+          semver=$(echo "$pr" | jq -r '.labels[].name | select(startswith("semver:"))')
           count=$(printf '%s' "$semver" | grep -c . || true)
           if [ "$count" -ne 1 ]; then
             echo "::error::Set exactly one label: semver:minor or semver:patch (found ${count}). See docs/versioning.md."
