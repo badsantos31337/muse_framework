@@ -1,0 +1,42 @@
+name: "Check: semver label"
+
+# Every pull request to main needs exactly one semver label (docs/versioning.md);
+# a semver:minor pull request also needs a "## Migration" section in its description.
+# Reads only the event payload, so it works for pull requests from forks.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  semver_label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          semver=$(echo "$LABELS" | jq -r '.[] | select(startswith("semver:"))')
+          count=$(printf '%s' "$semver" | grep -c . || true)
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Set exactly one label: semver:minor or semver:patch (found ${count}). See docs/versioning.md."
+            exit 1
+          fi
+          case "$semver" in
+            semver:patch) ;;
+            semver:minor)
+              if ! printf '%s\n' "$BODY" | grep -Eiq '^#+[[:space:]]*Migration[[:space:]]*$'; then
+                echo "::error::A semver:minor pull request needs a '## Migration' section in its description: what an app has to change, or 'None'. See docs/versioning.md."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::Unknown label ${semver}: use semver:minor or semver:patch. See docs/versioning.md."
+              exit 1
+              ;;
+          esac
+          echo "${semver}"
