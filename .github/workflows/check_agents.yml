@@ -3,6 +3,8 @@ name: 'Check: Agents'
 # systems developers use
 
 on:
+  push:
+    branches: [harness-review-ci]
   pull_request:
     paths:
       - '.claude/**'
