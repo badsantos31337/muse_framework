@@ -4,4 +4,4 @@ jobs:
   noop:
     runs-on: ubuntu-latest
     steps:
-      - run: echo 3
+      - run: echo 4
