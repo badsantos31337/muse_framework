@@ -2,6 +2,8 @@ name: 'Check: Unit Tests (utest)'
 
 on:
   pull_request:
+  push: # fills the compiler cache for pull requests
+    branches: [main]
   workflow_dispatch:
     inputs:
       code_coverage:
@@ -98,12 +100,14 @@ jobs:
 
     - name: Prepare ccache files for saving
       id: prepare-save-ccache
-      if: always()
+      # Not on PRs: only that PR could read its cache, and it would push main's cache out of the 10 GB limit.
+      # Not with code coverage: its flags are different, so PRs couldn't use that cache.
+      if: always() && github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.code_coverage
       run: |
         ccache --recompress 10
         echo "CCACHE_TIMESTAMP=$(date -u +"%F-%T")" | tee -a $GITHUB_OUTPUT
     - name: Save ccache files
-      if: always()
+      if: always() && github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.code_coverage
       uses: actions/cache/save@v6
       with:
         key: ${{ steps.restore-ccache.outputs.cache-primary-key }}${{ steps.prepare-save-ccache.outputs.CCACHE_TIMESTAMP }}

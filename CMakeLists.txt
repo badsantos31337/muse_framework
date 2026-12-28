@@ -78,6 +78,7 @@ message(STATUS "CMAKE_BINARY_DIR: ${CMAKE_BINARY_DIR}")
 include(SetupBuildEnvironment)
 include(GetPlatformInfo)
 
+option(MUSE_COMPILE_USE_COMPILER_CACHE "Use a compiler cache (ccache, sccache or buildcache)." OFF)
 if (MUSE_COMPILE_USE_COMPILER_CACHE)
     include(SetupCompilerCache)
 endif(MUSE_COMPILE_USE_COMPILER_CACHE)

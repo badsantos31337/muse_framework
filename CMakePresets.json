@@ -13,6 +13,7 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_PREFIX_PATH": "$env{QT_DIR}/lib/cmake",
                 "MUSE_ENABLE_UNIT_TESTS": "ON",
+                "MUSE_COMPILE_USE_COMPILER_CACHE": "ON",
                 "MUSE_COMPILE_ASAN": "ON",
                 "MUSE_COMPILE_UBSAN": "ON",
                 "MUSE_MODULE_GLOBAL_LOGGER_DEBUGLEVEL": "OFF"
