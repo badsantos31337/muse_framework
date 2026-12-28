@@ -70,16 +70,9 @@ target_sources(muse_vst PRIVATE
     internal/fx/vstfxprocessor.h
     internal/fx/vstfxresolver.cpp
     internal/fx/vstfxresolver.h
-
-    widgets/vstviewdialog_qwidget.cpp
-    widgets/vstviewdialog_qwidget.h
 )
 
 target_link_libraries(muse_vst PRIVATE vst3sdk)
-
-if (MUSE_QT_SUPPORT)
-    target_link_libraries(muse_vst PRIVATE Qt::Qml Qt::Widgets)
-endif()
 
 target_no_warning(muse_vst -Wno-deprecated-declarations)
 
