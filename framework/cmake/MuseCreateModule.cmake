@@ -210,6 +210,14 @@ function(muse_module_add_qrc target_name)
 endfunction()
 
 function(fixup_qml_module_dependencies target_name)
+    if (MUSE_COMPILE_USE_PCH)
+        foreach (_t ${target_name}plugin ${target_name}plugin_init)
+            if (TARGET ${_t})
+                target_precompile_headers_clang_ccache(${_t} REUSE_FROM muse_pch)
+                target_link_libraries(${_t} PRIVATE muse_pch)
+            endif()
+        endforeach()
+    endif()
     if (CMAKE_GENERATOR MATCHES "Visual Studio")
         # The Visual Studio generator doesn't correctly resolve the dependencies for "qmltyperegistration"
         # generated code files, unless we add this explicit target-level dependency. Other generators

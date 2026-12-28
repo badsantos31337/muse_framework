@@ -18,7 +18,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-muse_create_module(muse_media ALIAS muse::media NO_PCH NO_UNITY)
+muse_create_module(muse_media ALIAS muse::media NO_UNITY)
 
 target_sources(muse_media PRIVATE
     mediamodule.cpp

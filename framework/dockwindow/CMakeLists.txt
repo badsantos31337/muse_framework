@@ -62,6 +62,12 @@ if (NOT MSVC)
     target_compile_options(kddockwidgets PRIVATE -w)
 endif()
 
+if (MUSE_COMPILE_USE_PCH)
+    target_precompile_headers_clang_ccache(kddockwidgets PRIVATE
+        <memory> <string> <vector> <functional> <algorithm> <unordered_map>
+        <QObject> <QString> <QVector> <QDebug> <QTimer> <QEvent> <QCloseEvent> <QGuiApplication> <QWindow> <QQuickItem> <QQmlEngine>)
+endif()
+
 target_link_libraries(muse_dockwindow PRIVATE kddockwidgets)
 
 get_property(kddockwidgets_src_dir GLOBAL PROPERTY kddockwidgets_SOURCE_DIR)

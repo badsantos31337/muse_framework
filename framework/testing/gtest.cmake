@@ -34,12 +34,42 @@ message(STATUS "Configuring ${MODULE_TEST}")
 get_property(gmock_LIBS GLOBAL PROPERTY gmock_LIBS)
 get_property(gmock_INCLUDE_DIRS GLOBAL PROPERTY gmock_INCLUDE_DIRS)
 
-add_executable(${MODULE_TEST}
-    ${CMAKE_CURRENT_LIST_DIR}/gmain.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/environment.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/environment.h
-    ${MODULE_TEST_SRC}
+# gmain, environment and the precompiled header are the same for all tests
+if (NOT TARGET muse_test_main)
+    add_library(muse_test_main OBJECT
+        ${CMAKE_CURRENT_LIST_DIR}/gmain.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/environment.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/environment.h
     )
+    target_include_directories(muse_test_main PRIVATE
+        ${PROJECT_BINARY_DIR}
+        ${PROJECT_SOURCE_DIR}/src
+        ${MUSE_FRAMEWORK_PATH}
+        ${MUSE_FRAMEWORK_PATH}/framework
+        ${MUSE_FRAMEWORK_PATH}/framework/global
+    )
+    target_link_libraries(muse_test_main PRIVATE gmock muse_global)
+    target_warnings_as_errors(muse_test_main)
+    # A precompiled header can only be used with the same flags
+    if (MUSE_ENABLE_UNIT_TESTS_CODE_COVERAGE)
+        target_compile_options(muse_test_main PRIVATE -fprofile-arcs -ftest-coverage --coverage)
+    endif()
+    if (MUSE_COMPILE_USE_PCH)
+        target_link_libraries(muse_test_main PRIVATE muse_pch)
+        target_precompile_headers_clang_ccache(muse_test_main PRIVATE
+            ${MUSE_FRAMEWORK_PATH}/buildscripts/pch/pch.h <gtest/gtest.h> <gmock/gmock.h>)
+    endif()
+endif()
+
+add_executable(${MODULE_TEST}
+    ${MODULE_TEST_SRC}
+    $<TARGET_OBJECTS:muse_test_main>
+    )
+
+if (MUSE_COMPILE_USE_PCH)
+    target_precompile_headers_clang_ccache(${MODULE_TEST} REUSE_FROM muse_test_main)
+    target_link_libraries(${MODULE_TEST} muse_pch)
+endif()
 
 get_property(_gtest_src GLOBAL PROPERTY googletest_SOURCE_DIR)
 target_include_directories(${MODULE_TEST} PRIVATE
