@@ -6,10 +6,11 @@
 # The release notes of a semver:minor version include the pull request's
 # Migration section. With no version tag yet, tags only HEAD, as FIRST_VERSION.
 #
-# A commit whose workflow files differ from the current main gets no version of its
-# own: GitHub refuses to create a release there with the GITHUB_TOKEN (HTTP 403).
-# This happens when a pull request that changes a workflow is merged before the
-# previous merge is released. Such a commit goes into the version of the next one.
+# A commit with a workflow file that main has changed or removed since gets no
+# version of its own: with the GITHUB_TOKEN, GitHub refuses to create a release on it
+# (HTTP 403) once no branch has that version of the file. This happens when a pull
+# request that changes a workflow is merged before the previous merge is released.
+# Such a commit goes into the version of the next one.
 #
 # Needs: git with the full history and tags, gh with GH_TOKEN, GITHUB_REPOSITORY.
 # DRY_RUN=1 prints the versions and notes without creating anything.
@@ -112,9 +113,10 @@ for sha in $commits; do
 
     # Fetch each time: main can move while this runs
     git fetch --quiet origin main
-    changed_workflows=$(git diff --name-only "$sha" FETCH_HEAD -- .github/workflows)
+    # Files that only main has don't matter, so no "D"
+    changed_workflows=$(git diff --name-only --no-renames --diff-filter=d FETCH_HEAD "$sha" -- .github/workflows)
     if [ -n "$changed_workflows" ]; then
-        echo "::notice::${sha:0:10}: workflow files differ from main, goes into the next version"
+        echo "::notice::${sha:0:10}: main has changed its workflow files since, goes into the next version"
         continue
     fi
 

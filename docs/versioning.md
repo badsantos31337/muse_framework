@@ -40,8 +40,8 @@ access can't set labels; the reviewer sets one before merging.
   commit since the last tag, in order: the bump comes from the label of the pull
   request that the commit belongs to, `semver:patch` if there is none.
 - Two pull requests can share a version. GitHub does not let the workflow create a
-  release on a commit whose `.github/workflows/` differs from the current `main`, so
-  if a pull request that changes a workflow is merged before the previous merge is
+  release on a commit with an outdated version of a file in `.github/workflows/`, so
+  if a pull request that changes such a file is merged before the previous merge is
   released, both go into one version, a minor one if either is `semver:minor`.
 - The GitHub release lists the merged pull request and links to the full diff
   since the previous version; a `semver:minor` release also carries the pull
