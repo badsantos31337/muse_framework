@@ -7,6 +7,7 @@ option(MUSE_CONFIGURATION_IS_WEB "Configuration is web" OFF)
 
 # === Build options ===
 option(MUSE_COMPILE_ASAN "Enable Address Sanitizer" OFF)
+option(MUSE_COMPILE_WARNINGS_AS_ERRORS "Treat compiler warnings in our own code as errors" OFF)
 option(MUSE_COMPILE_USE_PCH "Use precompiled headers." ON)
 option(MUSE_COMPILE_USE_UNITY "Use unity build." ON)
 option(MUSE_COMPILE_USE_SHARED_LIBS_IN_DEBUG "Build shared libs if possible in debug" OFF)
@@ -87,7 +88,7 @@ option(MUSE_MODULE_EXTENSIONS_LEGACY_MIGRATION "Migrate extensions config from t
 
 declare_muse_module_opt(GLOBAL ON)
 option(MUSE_MODULE_GLOBAL_LOGGER_DEBUGLEVEL "Enable logging debug level" ON)
-option(MUSE_MODULE_GLOBAL_MULTI_IOC "Enable multi ioc (multi windows)" OFF)
+option(MUSE_MODULE_GLOBAL_RETCODE_AS_INT "Use RetCode as int (for backward compatibility)" ON)
 
 declare_muse_module_opt(INTERACTIVE ON)
 option(MUSE_MODULE_INTERACTIVE_SYNC_SUPPORTED "Sync interactive supported" ON)
