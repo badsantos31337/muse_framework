@@ -10,6 +10,9 @@ inputs:
   max-pr-size:
     description: Size limit of the cache of a pull request.
     default: '2G'
+  save:
+    description: Set to false to only report the statistics.
+    default: 'true'
 
 runs:
   using: composite
@@ -32,6 +35,7 @@ runs:
 
     - name: Prepare ccache files for saving
       id: prepare
+      if: inputs.save == 'true'
       shell: bash
       env:
         BUILD_OUTCOME: ${{ inputs.build-outcome }}
@@ -58,7 +62,7 @@ runs:
         echo "key=$RUNNER_OS-$RUNNER_ARCH-$CCACHE_FLAVOUR-$KIND-ccache-$(date -u +'%F-%T')" >> "$GITHUB_OUTPUT"
 
     - name: Save ccache files
-      if: steps.prepare.outputs.kind != ''
+      if: inputs.save == 'true' && steps.prepare.outputs.kind != ''
       uses: actions/cache/save@v6
       with:
         path: ${{ github.workspace }}/${{ steps.prepare.outputs.path }}
