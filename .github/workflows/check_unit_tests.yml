@@ -55,6 +55,7 @@ jobs:
     - name: Build
       id: build
       env:
+        CCACHE_LOGFILE: ${{ github.workspace }}/ccache.log
         GITHUB_EVENT_NAME: ${{ github.event_name }}
         CODE_COVERAGE: ${{ inputs.code_coverage }}
       run: |
@@ -68,6 +69,22 @@ jobs:
 
         bash ./buildscripts/ci/linux/build_utest.sh --enable_code_coverage ${ENABLE_CODE_COVERAGE}
 
+    - name: TEMP misses
+      if: always()
+      run: |
+        python3 - <<'PY'
+        import re,collections
+        cur={}; miss=[]
+        for l in open('ccache.log',errors='replace'):
+            m=re.match(r'\[\S+ +(\d+)\s*\] (.*)',l)
+            if not m: continue
+            p,t=m.groups()
+            if t.startswith('Object file:') or t.startswith('Source file:'): cur.setdefault(p,{})[t[:6]]=t.split(': ',1)[1]
+            if t.startswith('Result: cache_miss'): miss.append(cur.get(p))
+        print(len(miss))
+        for x in miss: print('MISS',x)
+        PY
+        grep -m1 -A0 'Object file' ccache.log
     # Before the tests, so that a failed test doesn't lose the cache
     - name: Save ccache
       if: always()
