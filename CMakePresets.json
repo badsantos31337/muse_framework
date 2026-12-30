@@ -4,15 +4,20 @@
         {
             "name": "ci-utest",
             "displayName": "CI unit tests",
-            "description": "Expects QT_DIR to be set to the directory of the Qt kit.",
+            "description": "Optimized, with asserts and sanitizers. Expects QT_DIR to be set to the directory of the Qt kit.",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/debug",
             "installDir": "${sourceDir}/build/install",
             "toolchainFile": "$env{QT_DIR}/lib/cmake/Qt6/qt.toolchain.cmake",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O1 -g1",
+                "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O1 -g1",
+                "CMAKE_OBJC_FLAGS_RELWITHDEBINFO": "-O1 -g1",
+                "CMAKE_OBJCXX_FLAGS_RELWITHDEBINFO": "-O1 -g1",
                 "CMAKE_PREFIX_PATH": "$env{QT_DIR}/lib/cmake",
                 "MUSE_ENABLE_UNIT_TESTS": "ON",
+                "MUSE_COMPILE_ASSERTS": "ON",
                 "MUSE_COMPILE_ASAN": "ON",
                 "MUSE_COMPILE_UBSAN": "ON",
                 "MUSE_MODULE_GLOBAL_LOGGER_DEBUGLEVEL": "OFF"
@@ -21,9 +26,10 @@
         {
             "name": "ci-utest-code-coverage",
             "displayName": "CI unit tests (code coverage)",
-            "description": "Without the sanitizers: they and the gcov counters slow each other down.",
+            "description": "Debug and without the sanitizers: they and the gcov counters slow each other down.",
             "inherits": "ci-utest",
             "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
                 "MUSE_ENABLE_UNIT_TESTS_CODE_COVERAGE": "ON",
                 "MUSE_COMPILE_ASAN": "OFF",
                 "MUSE_COMPILE_UBSAN": "OFF"
