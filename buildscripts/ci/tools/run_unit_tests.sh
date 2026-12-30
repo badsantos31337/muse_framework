@@ -33,13 +33,22 @@ export QT_QPA_PLATFORM=minimal:enable_fonts
 export ASAN_OPTIONS=detect_leaks=0:new_delete_type_mismatch=0
 export UBSAN_OPTIONS=print_stacktrace=1
 
+# The libraries of the dependencies are not next to the tests, and the Linux apps are built without rpath
+DEPS_DIR="$(cd "$BUILD_DIR/_deps" && pwd)"
+add_deps() { # <variable> <folder name>
+    local dir
+    while IFS= read -r dir; do
+        export "$1=$dir${!1:+:${!1}}"
+    done < <(find "$DEPS_DIR" -maxdepth 3 -type d -name "$2" | sort)
+}
+
+if [ "${RUNNER_OS:-}" == "Linux" ]; then add_deps LD_LIBRARY_PATH lib; fi
+
 if [ "${RUNNER_OS:-}" == "Windows" ]; then
-    # The ASan runtime is a DLL next to the compiler
-    VS_DIR="$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -property installationPath)"
-    ARCH=x64
-    if [ "${RUNNER_ARCH:-}" == "ARM64" ]; then ARCH=arm64; fi
-    ASAN_DLL="$(find "$(cygpath -u "$VS_DIR")/VC/Tools/MSVC" -ipath "*/Host$ARCH/$ARCH/clang_rt.asan_dynamic*.dll" | sort | tail -n 1)"
+    add_deps PATH bin
+
+    ASAN_DLL="$(bash "$(dirname "${BASH_SOURCE[0]}")/../windows/find_asan_runtime.sh")"
     if [ -n "$ASAN_DLL" ]; then PATH="$(dirname "$ASAN_DLL"):$PATH"; fi
 fi
 
-ctest --test-dir "$BUILD_DIR" --output-on-failure --timeout 1200 --parallel 2
+ctest --test-dir "$BUILD_DIR" --no-tests=error --output-on-failure --timeout 1200 --parallel 2

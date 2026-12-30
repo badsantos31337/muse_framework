@@ -41,13 +41,18 @@ runs:
         BUILD_OUTCOME: ${{ inputs.build-outcome }}
         MAX_PR_SIZE: ${{ inputs.max-pr-size }}
       run: |
-        if [ "$GITHUB_EVENT_NAME" == "pull_request" ]; then
-          KIND=pr
+        # Other events, like a comment on a pull request, may build code that is not merged yet
+        case "$GITHUB_EVENT_NAME" in
+          pull_request) KIND=pr ;;
+          push|schedule|workflow_dispatch) KIND=main ;;
+          *) echo "ccache is not saved for $GITHUB_EVENT_NAME"; exit 0 ;;
+        esac
+
+        if [ "$KIND" == "pr" ]; then
           SAVE_DIR="$GITHUB_WORKSPACE/.ccache-pr"
           ccache --trim-dir "$SAVE_DIR" --trim-max-size "$MAX_PR_SIZE"
           if [ -z "$(find "$SAVE_DIR" -type f ! -name CACHEDIR.TAG -print -quit)" ]; then KIND=; fi
         else
-          KIND=main
           SAVE_DIR="$GITHUB_WORKSPACE/.ccache"
           if [ "$BUILD_OUTCOME" == "success" ]; then
             # What this build did not use is out of date

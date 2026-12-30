@@ -69,6 +69,8 @@ if(MUSE_COMPILE_ASAN)
         add_link_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=address>)
     elseif(CC_IS_MSVC)
         add_compile_options("/fsanitize=address")
+        # Prebuilt dependencies are built without ASan, and MSVC refuses to link them with annotated containers
+        add_compile_definitions(_DISABLE_STL_ANNOTATION _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION _DISABLE_OPTIONAL_ANNOTATION)
     endif()
 endif()
 
