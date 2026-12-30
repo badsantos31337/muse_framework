@@ -26,6 +26,7 @@
 #include "global/async/processevents.h"
 
 #include "muse_framework_config.h"
+#include "muse_app_build_info.h"
 
 #ifndef NO_QT_SUPPORT
 #include <QApplication>

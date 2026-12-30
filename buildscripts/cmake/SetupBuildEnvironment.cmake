@@ -29,8 +29,19 @@ endif()
 # Debug/no-debug options
 add_compile_definitions($<$<CONFIG:Debug>:QT_QML_DEBUG>)
 
-add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:QT_NO_DEBUG>)
+if(MUSE_COMPILE_ASSERTS)
+    # QT_NO_DEBUG stays, because the Qt libraries are release ones
+    add_compile_definitions(QT_FORCE_ASSERTS)
+    # CMake puts NDEBUG into the default flags of the optimized configurations
+    foreach(_lang C CXX OBJC OBJCXX)
+        foreach(_config RELEASE RELWITHDEBINFO MINSIZEREL)
+            string(REGEX REPLACE "[/-]DNDEBUG" "" CMAKE_${_lang}_FLAGS_${_config} "${CMAKE_${_lang}_FLAGS_${_config}}")
+        endforeach()
+    endforeach()
+else()
+    add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
+endif()
 
 # String debug hack
 if(MUSE_COMPILE_STRING_DEBUG_HACK AND CC_IS_CLANG)

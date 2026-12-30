@@ -19,7 +19,7 @@ foreach(NAME ${MUSE_FRAMEWORK_MODULES})
     endif()
 endforeach()
 
-if (NOT MUSE_ENABLE_UNIT_TESTS)
+if (NOT MUSE_ENABLE_UNIT_TESTS OR NOT MUSE_ENABLE_FRAMEWORK_UNIT_TESTS)
     # disable unit tests
     foreach(NAME ${MUSE_FRAMEWORK_MODULES})
         set(MUSE_MODULE_${NAME}_TESTS OFF)
@@ -73,5 +73,6 @@ else()
 endif()
 
 configure_file(${CMAKE_CURRENT_LIST_DIR}/muse_framework_config.h.in muse_framework_config.h )
+configure_file(${CMAKE_CURRENT_LIST_DIR}/muse_app_build_info.h.in muse_app_build_info.h )
 
 include(${CMAKE_CURRENT_LIST_DIR}/MuseCreateModule.cmake)
