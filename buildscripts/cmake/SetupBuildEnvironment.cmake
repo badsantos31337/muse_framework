@@ -95,6 +95,12 @@ if(MUSE_COMPILE_UBSAN)
     endif()
 endif()
 
+# GCC gives false positives of this warning in standard headers when the sanitizers are on,
+# and some dependencies treat warnings as errors
+if(CC_IS_GCC AND (MUSE_COMPILE_ASAN OR MUSE_COMPILE_UBSAN))
+    add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-Wno-error=maybe-uninitialized>)
+endif()
+
 # MSVC-specific
 if(CC_IS_MSVC)
     add_compile_options("/EHsc")
