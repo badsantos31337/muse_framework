@@ -1,0 +1,42 @@
+name: ccache smoke
+on:
+  push:
+    branches: ['ccache-exp/smoke-base']
+  pull_request:
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-2022, windows-11-arm, macos-26, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ./.github/actions/ccache-restore
+      with:
+        flavour: smoke-${{ matrix.runner }}
+        setup-script: ./buildscripts/ci/tools/setup_ccache_config.sh
+    - name: Build
+      id: build
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" == "Windows" ]; then
+          cmd //c "toy\\build.bat $([ "$RUNNER_ARCH" == ARM64 ] && echo arm64 || echo x64)"
+        else
+          [ "$RUNNER_OS" == Linux ] && sudo apt-get install -y ninja-build
+          cmake -S toy -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake --build build && ./build/toy
+          ./build/toy x > asan.txt 2>&1 || true
+        fi
+        grep -q 'heap-buffer-overflow' asan.txt && echo "asan-result: works" || { echo "asan-result: NO REPORT"; cat asan.txt; }
+        grep -m3 -E '#[0-3] .*main' asan.txt || true
+    - uses: ./.github/actions/ccache-save
+      if: always()
+      with:
+        build-outcome: ${{ steps.build.outcome }}
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+    - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color || true
