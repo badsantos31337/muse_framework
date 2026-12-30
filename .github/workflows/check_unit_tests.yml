@@ -5,6 +5,7 @@ on:
   push: # Fills the caches that pull requests read
     branches:
     - main
+    - ccache-exp/main
   workflow_dispatch:
     inputs:
       code_coverage:
