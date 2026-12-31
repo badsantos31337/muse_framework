@@ -251,6 +251,11 @@ else()
     endif()
 endif()
 
+# Changes in every build, so keep the rest of a unity file out of it
+set_source_files_properties(internal/baseapplication.cpp PROPERTIES
+    SKIP_UNITY_BUILD_INCLUSION ON
+)
+
 include(GetCompilerInfo)
 if (NOT CC_IS_EMCC) #zlib included in main linker
     target_link_libraries(muse_global PRIVATE zlib::zlib)
