@@ -65,6 +65,7 @@ apt_packages_tools=(
   desktop-file-utils # installs `desktop-file-validate` for appimagetool
   lcov
   libgpgme-dev # install for appimagetool
+  lld # the sanitized apps are too big for the default linker on arm64
   p7zip-full
   unzip
   wget
