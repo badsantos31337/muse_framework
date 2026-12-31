@@ -30,6 +30,11 @@
 // require aligned atomics (e.g. arm64). Pre-include it here, unpacked, so the
 // pack region only affects the plain data structs declared in audiotypes.h.
 #include "global/async/channel.h"
+// The same goes for classes that the framework libraries use with their normal layout: with another
+// one here, optimized builds crash in the logger.
+#include "global/types/string.h"
+#include "global/io/iodevice.h"
+#include "log.h"
 
 #pragma pack(push, 1)
 #include "audio/common/audiotypes.h"
