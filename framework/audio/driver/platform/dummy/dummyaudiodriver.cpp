@@ -76,7 +76,7 @@ bool DummyAudioDriver::open(const Spec& spec, Spec* activeSpec)
 
 void DummyAudioDriver::run()
 {
-    runtime::setThreadName("audio_dummy_driver");
+    runtime::setThreadName("audio_dummy");
 
     const OutputSpec& output = m_activeSpec.output;
     std::vector<float> buffer(output.samplesPerChannel * output.audioChannelCount);
