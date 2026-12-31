@@ -1,0 +1,5 @@
+// These values are different in every build. Include this file only where they are used:
+// everything that sees it has to be compiled again.
+
+#cmakedefine MUSE_APP_REVISION "${MUSE_APP_REVISION}"
+#cmakedefine MUSE_APP_BUILD_NUMBER "${MUSE_APP_BUILD_NUMBER}"
