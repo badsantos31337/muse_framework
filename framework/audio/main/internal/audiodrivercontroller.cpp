@@ -447,3 +447,5 @@ IAudioTaskSchedulerPtr muse::audio::AudioDriverController::getAudioTaskScheduler
 {
     return m_audioTaskScheduler;
 }
+
+namespace { [[maybe_unused]] int ccacheExpSecond = 1; }
