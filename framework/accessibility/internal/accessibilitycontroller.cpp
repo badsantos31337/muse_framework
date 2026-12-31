@@ -1201,3 +1201,5 @@ async::Channel<IAccessible::State, bool> AccessibilityController::accessibleStat
 void AccessibilityController::setState(State, bool)
 {
 }
+
+namespace { [[maybe_unused]] int ccacheExpA0 = 0; }
