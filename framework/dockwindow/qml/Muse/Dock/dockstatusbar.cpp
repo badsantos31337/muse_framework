@@ -34,3 +34,5 @@ DockStatusBar::DockStatusBar(QQuickItem* parent)
 
     setFloatable(false);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB6 = 6; }

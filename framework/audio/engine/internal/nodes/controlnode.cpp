@@ -86,3 +86,5 @@ void ControlNode::doSelfProcess(float* buffer, samples_t samplesPerChannel)
         }
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB2 = 2; }

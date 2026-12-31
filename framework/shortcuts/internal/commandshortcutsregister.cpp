@@ -675,3 +675,5 @@ void CommandShortcutsRegister::deletePreset(const std::string& presetName)
         setCurrentPresetName(std::string());
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB17 = 17; }

@@ -34,3 +34,5 @@ IApiEngine* ApiObject::engine() const
 {
     return m_engine;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB9 = 9; }

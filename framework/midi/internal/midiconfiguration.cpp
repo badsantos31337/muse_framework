@@ -122,3 +122,5 @@ async::Channel<bool> MidiConfiguration::useMIDI20OutputChanged() const
 {
     return m_useMIDI20OutputChanged;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB14 = 14; }

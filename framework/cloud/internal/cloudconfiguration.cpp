@@ -84,3 +84,5 @@ RequestHeaders CloudConfiguration::headers() const
     static const std::string CLOUD_USER_AGENT = "cloud";
     return networkConfiguration()->defaultHeaders(CLOUD_USER_AGENT);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB4 = 4; }

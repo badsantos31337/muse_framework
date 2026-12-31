@@ -115,3 +115,5 @@ QHash<int, QByteArray> PlaylistModel::roleNames() const
     };
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB13 = 13; }

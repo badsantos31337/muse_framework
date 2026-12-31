@@ -38,3 +38,5 @@ void KeyNavDevControl::trigger()
 {
     m_control->trigger();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB5 = 5; }

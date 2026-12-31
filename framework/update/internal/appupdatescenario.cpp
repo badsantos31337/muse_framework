@@ -399,3 +399,5 @@ void AppUpdateScenario::unskipRelease(const std::string& version)
         configuration()->setSkippedReleaseVersion(std::string());
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB24 = 24; }

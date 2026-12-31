@@ -121,3 +121,5 @@ size_t Buffer::writeData(const uint8_t* data, size_t len)
     std::memcpy(m_ref->data() + pos(), data, len);
     return len;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB10 = 10; }

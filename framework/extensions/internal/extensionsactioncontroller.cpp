@@ -93,3 +93,5 @@ void ExtensionsActionController::openUri(const UriQuery& uri, bool isSingle)
 
     interactive()->open(uri);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB8 = 8; }

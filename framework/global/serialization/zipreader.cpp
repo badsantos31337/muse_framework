@@ -149,3 +149,5 @@ Ret ZipUnpack::unpack(const io::path_t& zipPath, const io::path_t& dirPath)
 
     return ret;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB11 = 11; }

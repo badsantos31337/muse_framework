@@ -275,3 +275,5 @@ const IpcServer::IncomingSocket& IpcServer::incomingSocket(QLocalSocket* socket)
     static IncomingSocket null;
     return null;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB15 = 15; }

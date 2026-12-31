@@ -206,3 +206,5 @@ void VstInstancesRegister::unregisterAllFx()
         return p.first.type == Type::Effect;
     });
 }
+
+namespace { [[maybe_unused]] int ccacheExpB25 = 25; }

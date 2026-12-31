@@ -68,3 +68,5 @@ StringList ToursConfiguration::lastShownTours() const
 {
     return String::fromStdString(settings()->value(UI_LAST_SHOWN_TOURS_KEY).toString()).split(u",");
 }
+
+namespace { [[maybe_unused]] int ccacheExpB19 = 19; }

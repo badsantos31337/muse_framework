@@ -251,3 +251,5 @@ samples_t AudioEngine::process(float* buffer, samples_t samplesPerChannel)
 
     return 0;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB1 = 1; }

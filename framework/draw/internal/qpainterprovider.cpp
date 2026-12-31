@@ -328,3 +328,5 @@ void QPainterProvider::setClipping(bool enable)
 {
     m_painter->setClipping(enable);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB7 = 7; }

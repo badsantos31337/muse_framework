@@ -86,3 +86,5 @@ async::Channel<Command, CommandState> AudioCommandsState::commandStateChanged() 
 {
     return m_commandStateChanged;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB3 = 3; }

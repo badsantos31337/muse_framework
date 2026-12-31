@@ -120,3 +120,5 @@ void AccessibilityContext::onDeinit()
 {
     m_controller->deinit();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB0 = 0; }

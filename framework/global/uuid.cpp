@@ -45,3 +45,5 @@ std::string Uuid::gen()
     }
     return res;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB12 = 12; }

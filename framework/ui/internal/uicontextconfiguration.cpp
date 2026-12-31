@@ -80,3 +80,5 @@ double UiContextConfiguration::logicalDpi() const
 
     return screen->logicalDotsPerInch();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB20 = 20; }

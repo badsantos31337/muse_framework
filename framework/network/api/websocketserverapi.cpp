@@ -120,3 +120,5 @@ void WebSocketServerApi::send(int id, const QString& msg)
     }
     it->second.socket->sendTextMessage(msg);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB16 = 16; }

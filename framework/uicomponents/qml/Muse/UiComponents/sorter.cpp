@@ -60,3 +60,5 @@ void Sorter::setEnabled(const bool enabled)
     emit dataChanged();
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB23 = 23; }

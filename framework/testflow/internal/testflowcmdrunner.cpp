@@ -151,3 +151,5 @@ void TestflowCmdRunner::finish(bool passed)
     //! NOTE Exits all nested event loops too (a running test case, opened dialogs)
     qApp->exit(passed ? EXIT_PASSED : EXIT_FAILED);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB18 = 18; }

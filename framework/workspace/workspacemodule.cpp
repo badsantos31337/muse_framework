@@ -122,3 +122,5 @@ void WorkspaceContext::onDeinit()
 {
     m_manager->deinit();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB26 = 26; }

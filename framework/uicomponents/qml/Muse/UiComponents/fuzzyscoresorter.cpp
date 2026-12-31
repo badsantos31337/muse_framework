@@ -65,3 +65,5 @@ void FuzzyScoreSorter::setFuzzyFilter(FuzzyFilter* fuzzyFilter)
     emit dataChanged();
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB22 = 22; }

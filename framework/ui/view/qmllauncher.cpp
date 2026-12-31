@@ -44,3 +44,5 @@ bool QmlLauncher::openUrl(const QString& url)
 {
     return platformInteractive()->openUrl(QUrl(url));
 }
+
+namespace { [[maybe_unused]] int ccacheExpB21 = 21; }
