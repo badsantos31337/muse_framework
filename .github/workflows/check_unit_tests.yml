@@ -35,11 +35,6 @@ jobs:
         flavour: ${{ ( github.event_name == 'schedule' || inputs.code_coverage ) && 'coverage' || 'checks' }}
         setup-script: ./buildscripts/ci/tools/setup_ccache_config.sh
 
-    - name: Free up disk space
-      run: |
-        sudo docker system prune -a -f
-        sudo rm -rf /usr/local/lib/android
-
     - name: Install Qt
       uses: ./.github/actions/install-qt
       with:
