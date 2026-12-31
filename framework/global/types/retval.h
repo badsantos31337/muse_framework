@@ -149,4 +149,6 @@ struct ValNt {
 };
 }
 
+namespace ccache_exp { inline constexpr int L508_1 = 1; }
+
 #endif // MUSE_GLOBAL_RETVAL_H

@@ -334,3 +334,5 @@ Promise<U...> Promise<T...>::then(const Asyncable* receiver, OnResolve&& onResol
     }, PromiseType::AsyncByBody);
 }
 }
+
+namespace ccache_exp { inline constexpr int L508_0 = 0; }
