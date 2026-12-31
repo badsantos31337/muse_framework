@@ -447,7 +447,7 @@ public:
         return std::string_view(m_data, m_size);
     }
 
-    inline bool operator ==(const AsciiStringView& s) const { return m_size == s.m_size && std::memcmp(m_data, s.m_data, m_size) == 0; }
+    inline bool operator ==(const AsciiStringView& s) const { return m_size == s.m_size && (m_size == 0 || std::memcmp(m_data, s.m_data, m_size) == 0); }
     inline bool operator !=(const AsciiStringView& s) const { return !this->operator ==(s); }
     inline bool operator ==(const char* s) const
     {

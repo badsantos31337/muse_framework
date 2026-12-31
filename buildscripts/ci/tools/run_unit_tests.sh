@@ -35,20 +35,20 @@ export UBSAN_OPTIONS=print_stacktrace=1
 
 # The libraries of the dependencies are not next to the tests, and the Linux apps are built without rpath
 DEPS_DIR="$(cd "$BUILD_DIR/_deps" && pwd)"
-add_deps() { # <variable> <folder name>
+add_deps() { # <variable> <library name pattern>
     local dir
     while IFS= read -r dir; do
         export "$1=$dir${!1:+:${!1}}"
-    done < <(find "$DEPS_DIR" -maxdepth 3 -type d -name "$2" | sort)
+    done < <(find "$DEPS_DIR" -maxdepth 4 -name "$2" -exec dirname {} \; | sort -u)
 }
 
-if [ "${RUNNER_OS:-}" == "Linux" ]; then add_deps LD_LIBRARY_PATH lib; fi
+if [ "${RUNNER_OS:-}" == "Linux" ]; then add_deps LD_LIBRARY_PATH 'lib*.so*'; fi
 
 if [ "${RUNNER_OS:-}" == "Windows" ]; then
-    add_deps PATH bin
+    add_deps PATH '*.dll'
 
     ASAN_DLL="$(bash "$(dirname "${BASH_SOURCE[0]}")/../windows/find_asan_runtime.sh")"
     if [ -n "$ASAN_DLL" ]; then PATH="$(dirname "$ASAN_DLL"):$PATH"; fi
 fi
 
-ctest --test-dir "$BUILD_DIR" --no-tests=error --output-on-failure --timeout 1200 --parallel 2
+ctest --test-dir "$BUILD_DIR" --no-tests=error --output-on-failure --timeout 600 --parallel 2
