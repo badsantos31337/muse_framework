@@ -59,3 +59,5 @@ async::Channel<bool> MidiRemoteConfiguration::advanceToNextNoteOnKeyReleaseChang
 {
     return m_advanceToNextNoteOnKeyReleaseChanged;
 }
+
+namespace ccache_exp { inline constexpr int L526_6 = 6; }

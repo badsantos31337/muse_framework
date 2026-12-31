@@ -38,3 +38,5 @@ private:
     mutable std::unordered_map<std::string, CompatAction> m_mapping;
 };
 }
+
+namespace ccache_exp { inline constexpr int L526_10 = 10; }

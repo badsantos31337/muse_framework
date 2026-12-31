@@ -88,3 +88,5 @@ void MidiRemoteContext::onInit(const IApplication::RunMode&)
 {
     m_midiRemote->init();
 }
+
+namespace ccache_exp { inline constexpr int L526_7 = 7; }

@@ -65,3 +65,5 @@ void RCommandContext::registerExports()
     ioc()->registerExport<ICommandsState>(mname, new CommandsState());
     ioc()->registerExport<ICommandDispatcher>(mname, new CommandDispatcher(iocContext()));
 }
+
+namespace ccache_exp { inline constexpr int L526_11 = 11; }

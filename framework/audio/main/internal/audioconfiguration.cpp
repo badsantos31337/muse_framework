@@ -277,3 +277,5 @@ bool AudioConfiguration::shouldMeasureInputLag() const
 {
     return settings()->value(AUDIO_MEASURE_INPUT_LAG).toBool();
 }
+
+namespace ccache_exp { inline constexpr int L526_0 = 0; }

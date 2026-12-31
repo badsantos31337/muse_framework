@@ -44,3 +44,5 @@ public:
     virtual std::optional<CompatAction> compatAction(const std::string& actionCode) const = 0;
 };
 }
+
+namespace ccache_exp { inline constexpr int L526_8 = 8; }

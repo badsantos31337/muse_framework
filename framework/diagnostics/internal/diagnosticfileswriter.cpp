@@ -100,3 +100,5 @@ Ret DiagnosticFilesWriter::addFileToZip(const path_t& filePath, ZipWriter& zip, 
 
     return muse::make_ok();
 }
+
+namespace ccache_exp { inline constexpr int L526_1 = 1; }

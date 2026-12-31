@@ -48,3 +48,5 @@ private:
     bool writeMidiMappingsInNewFormat(const MidiMappingList& midiMappings, const io::path_t& path) const;
 };
 }
+
+namespace ccache_exp { inline constexpr int L526_3 = 3; }

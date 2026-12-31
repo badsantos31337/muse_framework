@@ -172,3 +172,5 @@ bool LegacyMidiMappingsMigrator::writeMidiMappingsInNewFormat(const MidiMappingL
 
     return ret;
 }
+
+namespace ccache_exp { inline constexpr int L526_2 = 2; }

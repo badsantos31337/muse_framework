@@ -320,3 +320,5 @@ void MidiRemote::processMMC(const MMCMessage& msg)
     default: break;
     }
 }
+
+namespace ccache_exp { inline constexpr int L526_4 = 4; }

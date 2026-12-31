@@ -88,3 +88,5 @@ private:
     IMMCDecoderPtr m_mmcDecoder;
 };
 }
+
+namespace ccache_exp { inline constexpr int L526_5 = 5; }

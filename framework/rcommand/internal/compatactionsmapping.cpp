@@ -83,3 +83,5 @@ void CompatActionsMapping::loadIfNeed() const
                                                  muse::value(obj, "scope").toString() });
     }
 }
+
+namespace ccache_exp { inline constexpr int L526_9 = 9; }
