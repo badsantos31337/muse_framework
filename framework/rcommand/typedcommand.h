@@ -632,3 +632,5 @@ CommandInfo makeCommandInfo()
     return info;
 }
 }
+
+namespace ccache_exp { inline constexpr int L508_3 = 3; }
