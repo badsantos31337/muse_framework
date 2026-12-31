@@ -19,7 +19,7 @@ foreach(NAME ${MUSE_FRAMEWORK_MODULES})
     endif()
 endforeach()
 
-if (NOT MUSE_ENABLE_UNIT_TESTS)
+if (NOT MUSE_ENABLE_UNIT_TESTS OR NOT MUSE_ENABLE_FRAMEWORK_UNIT_TESTS)
     # disable unit tests
     foreach(NAME ${MUSE_FRAMEWORK_MODULES})
         set(MUSE_MODULE_${NAME}_TESTS OFF)
