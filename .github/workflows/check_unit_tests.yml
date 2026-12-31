@@ -41,7 +41,7 @@ jobs:
         host: 'linux'
         arch: 'linux_gcc_64'
         modules: 'qt5compat qtnetworkauth qtshadertools qtwebsockets'
-        cache: ${{ github.event_name != 'pull_request' }}
+        cache: ${{ github.event_name == 'push' }}
 
     - name: Setup environment
       run: |
@@ -82,7 +82,7 @@ jobs:
         grep -m1 -A0 'Object file' ccache.log
     # Before the tests, so that a failed test doesn't lose the cache
     - name: Save ccache
-      if: always()
+      if: always() && steps.build.outcome != 'skipped'
       uses: ./.github/actions/ccache-save
       with:
         build-outcome: ${{ steps.build.outcome }}

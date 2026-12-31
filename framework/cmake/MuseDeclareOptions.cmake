@@ -7,6 +7,7 @@ option(MUSE_CONFIGURATION_IS_WEB "Configuration is web" OFF)
 
 # === Build options ===
 option(MUSE_COMPILE_UBSAN "Enable Undefined Behavior Sanitizer (Clang, GCC)" OFF)
+option(MUSE_COMPILE_UBSAN_RECOVER "Report the errors that the Undefined Behavior Sanitizer finds and go on, instead of aborting" OFF)
 option(MUSE_COMPILE_ASAN "Enable Address Sanitizer" OFF)
 option(MUSE_COMPILE_WARNINGS_AS_ERRORS "Treat compiler warnings in our own code as errors" OFF)
 option(MUSE_COMPILE_ASSERTS "Keep the asserts in optimized builds too (Debug builds always have them)" OFF)

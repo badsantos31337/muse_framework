@@ -70,7 +70,7 @@ if(MUSE_COMPILE_ASAN)
             # is off at run time on macOS anyway, without it the files compile faster
             add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize-address-use-after-return=never>)
         elseif(CC_IS_GCC AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
-            # makes programs up to 80 times slower with GCC 14 on arm64
+            # makes programs up to 80 times slower with GCC on arm64
             add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:--param asan-use-after-return=0>")
         endif()
 
@@ -88,8 +88,10 @@ if(MUSE_COMPILE_UBSAN)
     if(CC_IS_CLANG OR CC_IS_GCC)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-omit-frame-pointer>)
-        # Make an error fail the test instead of only printing it
-        add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize-recover=undefined>)
+        if(NOT MUSE_COMPILE_UBSAN_RECOVER)
+            # Make an error fail the test instead of only printing it
+            add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize-recover=undefined>)
+        endif()
         # rpcpacker_tests.cpp lays out types with #pragma pack(1) on purpose
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize=alignment>)
         # KDDockWidgets calls virtual functions from constructors, and Interactive uses qApp

@@ -51,4 +51,16 @@ if [ "${RUNNER_OS:-}" == "Windows" ]; then
     if [ -n "$ASAN_DLL" ]; then PATH="$(dirname "$ASAN_DLL"):$PATH"; fi
 fi
 
+LOG="$BUILD_DIR/Testing/Temporary/LastTest.log"
+
 ctest --test-dir "$BUILD_DIR" --no-tests=error --output-on-failure --timeout 900 --parallel 4
+RESULT=$?
+
+# UBSan reports errors without failing the test, so that the tests after it still run
+if grep -q 'runtime error:' "$LOG"; then
+    echo "::error::UBSan found undefined behavior, see the list below"
+    grep -hoE '[^ ]+:[0-9]+:[0-9]+: runtime error: .*' "$LOG" | sort | uniq -c | sort -rn
+    RESULT=1
+fi
+
+exit $RESULT

@@ -13,8 +13,6 @@
                 "CMAKE_BUILD_TYPE": "RelWithDebInfo",
                 "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O1 -g1",
                 "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O1 -g1",
-                "CMAKE_OBJC_FLAGS_RELWITHDEBINFO": "-O1 -g1",
-                "CMAKE_OBJCXX_FLAGS_RELWITHDEBINFO": "-O1 -g1",
                 "CMAKE_PREFIX_PATH": "$env{QT_DIR}/lib/cmake",
                 "MUSE_ENABLE_UNIT_TESTS": "ON",
                 "MUSE_COMPILE_ASSERTS": "ON",
