@@ -56,6 +56,12 @@ target_compile_definitions(${MODULE_TEST} PRIVATE
 
 target_warnings_as_errors(${MODULE_TEST})
 
+if (MUSE_COMPILE_UBSAN AND (CC_IS_CLANG OR CC_IS_GCC))
+    # The tested code has the checks, the test itself doesn't need them: together with ASan
+    # they double the time it takes to compile tests that use mocks
+    target_compile_options(${MODULE_TEST} PRIVATE -fno-sanitize=undefined)
+endif()
+
 if (MUSE_ENABLE_UNIT_TESTS_CODE_COVERAGE)
     set(COVERAGE_FLAGS -fprofile-arcs -ftest-coverage --coverage)
     target_compile_options(${MODULE_TEST} PRIVATE ${COVERAGE_FLAGS})

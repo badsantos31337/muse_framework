@@ -1,0 +1,74 @@
+name: Save ccache
+description: >
+  Reports the ccache statistics and saves the ccache files. Builds of a branch save the cache that
+  pull requests to it read, pull requests save only what they compiled themselves.
+
+inputs:
+  build-outcome:
+    description: Outcome of the build step. A failed build keeps the old files, because it did not get to use all of them.
+    required: true
+  max-pr-size:
+    description: Size limit of the cache of a pull request.
+    default: '2G'
+  save:
+    description: Set to false to only report the statistics.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Show ccache stats
+      shell: bash
+      run: |
+        ccache -sv
+        stat() { ccache --print-stats | awk -v name="$1" '$1 == name { print $2 }'; }
+        DIRECT=$(stat direct_cache_hit); PREPROCESSED=$(stat preprocessed_cache_hit); MISSES=$(stat cache_miss)
+        CLEANUPS=$(stat cleanups_performed); PR_HITS=$(stat remote_storage_hit)
+        HITS=$((DIRECT + PREPROCESSED)); TOTAL=$((HITS + MISSES))
+        RATE=$(awk -v h="$HITS" -v t="$TOTAL" 'BEGIN { printf "%.1f", t ? 100 * h / t : 0 }')
+        {
+          echo "| ccache | hits | from the PR's own cache | misses | evictions | restored |"
+          echo "|---|---|---|---|---|---|"
+          echo "| $RUNNER_OS $RUNNER_ARCH $CCACHE_FLAVOUR | $HITS / $TOTAL ($RATE%) | ${PR_HITS:-0} | $MISSES | ${CLEANUPS:-0} | ${CCACHE_MAIN_KEY:-nothing} ${CCACHE_PR_KEY} |"
+        } >> "$GITHUB_STEP_SUMMARY"
+        echo "ccache-result: flavour=$CCACHE_FLAVOUR hits=$HITS direct=$DIRECT total=$TOTAL rate=$RATE pr_hits=${PR_HITS:-0} misses=$MISSES evictions=${CLEANUPS:-0}"
+
+    - name: Prepare ccache files for saving
+      id: prepare
+      if: inputs.save == 'true'
+      shell: bash
+      env:
+        BUILD_OUTCOME: ${{ inputs.build-outcome }}
+        MAX_PR_SIZE: ${{ inputs.max-pr-size }}
+      run: |
+        # Other events, like a comment on a pull request, may build code that is not merged yet
+        case "$GITHUB_EVENT_NAME" in
+          pull_request) KIND=pr ;;
+          push|schedule|workflow_dispatch) KIND=main ;;
+          *) echo "ccache is not saved for $GITHUB_EVENT_NAME"; exit 0 ;;
+        esac
+
+        if [ "$KIND" == "pr" ]; then
+          SAVE_DIR="$GITHUB_WORKSPACE/.ccache-pr"
+          ccache --trim-dir "$SAVE_DIR" --trim-max-size "$MAX_PR_SIZE"
+          if [ -z "$(find "$SAVE_DIR" -type f ! -name CACHEDIR.TAG -print -quit)" ]; then KIND=; fi
+        else
+          SAVE_DIR="$GITHUB_WORKSPACE/.ccache"
+          if [ "$BUILD_OUTCOME" == "success" ]; then
+            # What this build did not use is out of date
+            ccache --evict-older-than "$(($(date +%s) - CCACHE_START))s"
+          fi
+          ccache --recompress 10
+        fi
+
+        du -sh "$SAVE_DIR" | sed 's/^/ccache-saved-size: /'
+        echo "kind=$KIND" >> "$GITHUB_OUTPUT"
+        echo "path=$(basename "$SAVE_DIR")" >> "$GITHUB_OUTPUT"
+        echo "key=$RUNNER_OS-$RUNNER_ARCH-$CCACHE_FLAVOUR-$KIND-ccache-$(date -u +'%F-%T')" >> "$GITHUB_OUTPUT"
+
+    - name: Save ccache files
+      if: inputs.save == 'true' && steps.prepare.outputs.kind != ''
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ github.workspace }}/${{ steps.prepare.outputs.path }}
+        key: ${{ steps.prepare.outputs.key }}

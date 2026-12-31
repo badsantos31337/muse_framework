@@ -4,7 +4,7 @@ import subprocess
 
 # Run gh cache list command and capture output
 result = subprocess.run(
-    ['gh', 'cache', 'list', '--limit', '100', '--json', 'id,key,ref',
+    ['gh', 'cache', 'list', '--limit', '1000', '--json', 'id,key,ref',
         '--sort', 'created_at', '--order', 'desc'],
     capture_output=True,
     text=True,
