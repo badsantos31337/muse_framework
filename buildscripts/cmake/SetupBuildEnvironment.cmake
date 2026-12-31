@@ -29,8 +29,19 @@ endif()
 # Debug/no-debug options
 add_compile_definitions($<$<CONFIG:Debug>:QT_QML_DEBUG>)
 
-add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:QT_NO_DEBUG>)
+if(MUSE_COMPILE_ASSERTS)
+    # QT_NO_DEBUG stays, because the Qt libraries are release ones
+    add_compile_definitions(QT_FORCE_ASSERTS)
+    # CMake puts NDEBUG into the default flags of the optimized configurations
+    foreach(_lang C CXX OBJC OBJCXX)
+        foreach(_config RELEASE RELWITHDEBINFO MINSIZEREL)
+            string(REGEX REPLACE "[/-]DNDEBUG" "" CMAKE_${_lang}_FLAGS_${_config} "${CMAKE_${_lang}_FLAGS_${_config}}")
+        endforeach()
+    endforeach()
+else()
+    add_compile_definitions($<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
+endif()
 
 # String debug hack
 if(MUSE_COMPILE_STRING_DEBUG_HACK AND CC_IS_CLANG)
@@ -54,10 +65,21 @@ if(MUSE_COMPILE_ASAN)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-omit-frame-pointer>)
         add_link_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=address>)
 
+        # The check for using stack variables after the function has returned
+        if(CC_IS_CLANG AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+            # is off at run time on macOS anyway, without it the files compile faster
+            add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize-address-use-after-return=never>)
+        elseif(CC_IS_GCC AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+            # makes programs up to 80 times slower with GCC on arm64
+            add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:--param asan-use-after-return=0>")
+        endif()
+
         add_compile_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=address>)
         add_link_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=address>)
     elseif(CC_IS_MSVC)
         add_compile_options("/fsanitize=address")
+        # Prebuilt dependencies are built without ASan, and MSVC refuses to link them with annotated containers
+        add_compile_definitions(_DISABLE_STL_ANNOTATION _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION _DISABLE_OPTIONAL_ANNOTATION)
     endif()
 endif()
 
@@ -66,13 +88,19 @@ if(MUSE_COMPILE_UBSAN)
     if(CC_IS_CLANG OR CC_IS_GCC)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-omit-frame-pointer>)
-        # Make an error fail the test instead of only printing it
-        add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize-recover=undefined>)
+        if(NOT MUSE_COMPILE_UBSAN_RECOVER)
+            # Make an error fail the test instead of only printing it
+            add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize-recover=undefined>)
+        endif()
         # rpcpacker_tests.cpp lays out types with #pragma pack(1) on purpose
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize=alignment>)
         # KDDockWidgets calls virtual functions from constructors, and Interactive uses qApp
         # as QApplication while the tests run with QGuiApplication
         add_compile_options($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-fno-sanitize=vptr>)
+        if(MUSE_COMPILE_ASAN)
+            # ASan finds most of these errors too, and without them UBSan adds almost nothing to the compile time
+            add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize=null,object-size,pointer-overflow>)
+        endif()
         add_link_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
 
         add_compile_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=undefined>)
@@ -80,6 +108,12 @@ if(MUSE_COMPILE_UBSAN)
     else()
         message(WARNING "MUSE_COMPILE_UBSAN needs Clang or GCC")
     endif()
+endif()
+
+# GCC gives false positives of this warning in standard headers when the sanitizers are on,
+# and some dependencies treat warnings as errors
+if(CC_IS_GCC AND (MUSE_COMPILE_ASAN OR MUSE_COMPILE_UBSAN))
+    add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-Wno-error=maybe-uninitialized>)
 endif()
 
 # MSVC-specific

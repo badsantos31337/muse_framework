@@ -7,8 +7,11 @@ option(MUSE_CONFIGURATION_IS_WEB "Configuration is web" OFF)
 
 # === Build options ===
 option(MUSE_COMPILE_UBSAN "Enable Undefined Behavior Sanitizer (Clang, GCC)" OFF)
+option(MUSE_COMPILE_UBSAN_RECOVER "Report the errors that the Undefined Behavior Sanitizer finds and go on, instead of aborting" OFF)
 option(MUSE_COMPILE_ASAN "Enable Address Sanitizer" OFF)
 option(MUSE_COMPILE_WARNINGS_AS_ERRORS "Treat compiler warnings in our own code as errors" OFF)
+option(MUSE_COMPILE_ASSERTS "Keep the asserts in optimized builds too (Debug builds always have them)" OFF)
+option(MUSE_COMPILE_USE_COMPILER_CACHE "Try to use compiler cache: tries ccache, sccache, buildcache in that order. Use COMPILER_CACHE_PROGRAM to specify a specific compiler cache program." ON)
 option(MUSE_COMPILE_USE_PCH "Use precompiled headers." ON)
 option(MUSE_COMPILE_USE_UNITY "Use unity build." ON)
 option(MUSE_COMPILE_USE_SHARED_LIBS_IN_DEBUG "Build shared libs if possible in debug" OFF)
@@ -19,7 +22,8 @@ option(MUSE_LOAD_QML_FROM_SOURCE "Load QML from source files instead of compiled
 
 # === Tests ===
 option(MUSE_ENABLE_UNIT_TESTS_CODE_COVERAGE "Enable code coverage for unit tests" OFF)
-option(MUSE_ENABLE_UNIT_TESTS "Build framework unit tests" ON)
+option(MUSE_ENABLE_UNIT_TESTS "Build unit tests" ON)
+option(MUSE_ENABLE_FRAMEWORK_UNIT_TESTS "Build the unit tests of the framework itself; apps can turn them off and keep their own" ON)
 
 # === Tools ===
 option(MUSE_ENABLE_CUSTOM_ALLOCATOR "Enable custom allocator" OFF)
