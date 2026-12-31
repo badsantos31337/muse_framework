@@ -1,0 +1,82 @@
+name: Restore ccache
+description: >
+  Installs ccache and restores its files. Every pull request reads the cache of the branch it targets
+  and adds a cache of its own, which holds only what that branch's cache did not have.
+  Call ccache-save after the build.
+
+inputs:
+  flavour:
+    description: Name of the build configuration. Configurations with different compiler flags can't share a cache.
+    required: true
+  max-size:
+    description: Size limit of the local ccache directory.
+    default: '5G'
+  setup-script:
+    description: Path to setup_ccache_config.sh.
+    default: ./muse/buildscripts/ci/tools/setup_ccache_config.sh
+
+runs:
+  using: composite
+  steps:
+    # The cleanup script keeps the newest entry of every kind, the kind is the part before '-ccache-'
+    - name: Restore the cache of the target branch
+      id: restore-main
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ github.workspace }}/.ccache
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.flavour }}-main-ccache-
+        restore-keys: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.flavour }}-main-ccache-
+
+    - name: Restore the cache of this pull request
+      id: restore-pr
+      if: github.event_name == 'pull_request'
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ github.workspace }}/.ccache-pr
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.flavour }}-pr-ccache-
+        restore-keys: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.flavour }}-pr-ccache-
+
+    - name: Setup ccache
+      shell: bash
+      env:
+        FLAVOUR: ${{ inputs.flavour }}
+        MAX_SIZE: ${{ inputs.max-size }}
+        SETUP_SCRIPT: ${{ inputs.setup-script }}
+        MAIN_KEY: ${{ steps.restore-main.outputs.cache-matched-key }}
+        PR_KEY: ${{ steps.restore-pr.outputs.cache-matched-key }}
+      run: |
+        case "$RUNNER_OS" in
+          Linux) sudo apt-get update && sudo apt-get install -y ccache ;;
+          macOS) brew install ccache ;;
+          Windows) choco install -y ccache --no-progress ;;
+        esac
+
+        export CCACHE_MAXSIZE="$MAX_SIZE"
+        {
+          echo "CCACHE_MAXSIZE=$MAX_SIZE"
+          echo "CCACHE_FLAVOUR=$FLAVOUR"
+          echo "CCACHE_MAIN_KEY=$MAIN_KEY"
+          echo "CCACHE_PR_KEY=$PR_KEY"
+          echo "CCACHE_START=$(date +%s)"
+        } >> "$GITHUB_ENV"
+
+        # rcc puts the modification time of every resource into the generated code. In CI that is the time of the
+        # checkout, so the resources would never be found in the cache. Release builds keep the real time,
+        # because Qt uses it to tell if the QML files that it cached on the user's machine are still valid.
+        case "$FLAVOUR" in
+          release*) ;;
+          *) echo "QT_RCC_SOURCE_DATE_OVERRIDE=1" >> "$GITHUB_ENV" ;;
+        esac
+
+        if [ "$GITHUB_EVENT_NAME" == "pull_request" ]; then
+          # ccache writes to its remote storage only what it could not find in the local one
+          PR_DIR="$GITHUB_WORKSPACE/.ccache-pr"
+          mkdir -p "$PR_DIR"
+          if [ "$RUNNER_OS" == "Windows" ]; then PR_DIR="/$(cygpath -m "$PR_DIR")"; fi
+          export CCACHE_REMOTE_STORAGE="file:$PR_DIR"
+          echo "CCACHE_REMOTE_STORAGE=$CCACHE_REMOTE_STORAGE" >> "$GITHUB_ENV"
+        fi
+
+        bash "$SETUP_SCRIPT"
+        ccache --version | head -n 1
+        ccache --show-config | grep -E 'max_size|remote_storage|base_dir|sloppiness|compiler_check'
