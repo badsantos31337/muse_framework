@@ -195,3 +195,5 @@ private:
     }
 };
 }
+
+namespace ccache_exp { inline constexpr int L508_2 = 2; }
