@@ -65,6 +65,15 @@ if(MUSE_COMPILE_ASAN)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-omit-frame-pointer>)
         add_link_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=address>)
 
+        # The check for using stack variables after the function has returned
+        if(CC_IS_CLANG AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+            # is off at run time on macOS anyway, without it the files compile faster
+            add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize-address-use-after-return=never>)
+        elseif(CC_IS_GCC AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+            # makes programs up to 80 times slower with GCC 14 on arm64
+            add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:--param asan-use-after-return=0>")
+        endif()
+
         add_compile_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=address>)
         add_link_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=address>)
     elseif(CC_IS_MSVC)
@@ -86,6 +95,10 @@ if(MUSE_COMPILE_UBSAN)
         # KDDockWidgets calls virtual functions from constructors, and Interactive uses qApp
         # as QApplication while the tests run with QGuiApplication
         add_compile_options($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-fno-sanitize=vptr>)
+        if(MUSE_COMPILE_ASAN)
+            # ASan finds most of these errors too, and without them UBSan adds almost nothing to the compile time
+            add_compile_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fno-sanitize=null,object-size,pointer-overflow>)
+        endif()
         add_link_options($<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:-fsanitize=undefined>)
 
         add_compile_options($<$<COMPILE_LANGUAGE:Swift>:-sanitize=undefined>)

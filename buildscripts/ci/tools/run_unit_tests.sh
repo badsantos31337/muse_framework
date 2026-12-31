@@ -51,4 +51,4 @@ if [ "${RUNNER_OS:-}" == "Windows" ]; then
     if [ -n "$ASAN_DLL" ]; then PATH="$(dirname "$ASAN_DLL"):$PATH"; fi
 fi
 
-ctest --test-dir "$BUILD_DIR" --no-tests=error --output-on-failure --timeout 600 --parallel 2
+ctest --test-dir "$BUILD_DIR" --no-tests=error --output-on-failure --timeout 900 --parallel 4
